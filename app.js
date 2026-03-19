@@ -1,46 +1,20 @@
-/**
- * @param {number} amount
- * @param {string} from
- * @param {string} to
- * @returns {number|null}
- */
-function convertCurrency(amount, from, to) {
-  if (typeof amount !== "number" || !Number.isFinite(amount)) return null;
-  if (typeof from !== "string" || typeof to !== "string") return null;
+/** Алгоритм: перестановка пар символов. Обратим — тот же набор перестановок. */
+const SWAP_PAIRS = [
+  [0, 3],
+  [1, 2],
+  [4, 7],
+];
 
-  const normalizeCurrency = (value) => {
-    const v = value.trim().toUpperCase();
-    const aliases = {
-      RUB: "RUB",
-      РУБ: "RUB",
-      "РУБ.": "RUB",
-      "₽": "RUB",
-      USD: "USD",
-      $: "USD",
-      ДОЛЛАР: "USD",
-      ДОЛЛАРЫ: "USD",
-      EUR: "EUR",
-      "€": "EUR",
-      ЕВРО: "EUR",
-    };
-    return aliases[v] ?? null;
-  };
+function crypto(password) {
+  const arr = password.split("");
+  for (const [i, j] of SWAP_PAIRS) {
+    if (i < arr.length && j < arr.length) {
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+  return arr.join("");
+}
 
-  const base = normalizeCurrency(from);
-  const target = normalizeCurrency(to);
-  if (!base || !target) return null;
-  if (base === target) return amount;
-
-  // Курсы лежат внутри функции.
-  // Формат: rates[A][B] = сколько B за 1 A
-  const rates = {
-    RUB: { USD: 1 / 90, EUR: 1 / 98 },
-    USD: { RUB: 90, EUR: 90 / 98 },
-    EUR: { RUB: 98, USD: 98 / 90 },
-  };
-
-  const rate = rates?.[base]?.[target];
-  if (typeof rate !== "number") return null;
-
-  return amount * rate;
+function check(encrypted, password) {
+  return crypto(encrypted) === password;
 }
